@@ -97,14 +97,65 @@
     }
 
     h1 {
+      position: relative;
+      isolation: isolate;
       max-width: 550px;
       margin: 0 auto 15px;
-      color: #f1f3f4;
       font-size: clamp(2.1rem, 7vw, 3.5rem);
-      font-weight: 750;
-      letter-spacing: -.055em;
+      font-style: italic;
+      font-weight: 900;
+      letter-spacing: -.035em;
       line-height: 1.04;
       text-align: center;
+      animation: title-drive-in 10s cubic-bezier(.2, .75, .3, 1) infinite;
+    }
+
+    h1 span {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      background: linear-gradient(180deg, #fff4f1 0%, #ffb6ad 30%, #f06b5e 60%, #bd382f 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1px rgba(255, 244, 241, .28);
+      text-shadow:
+        0 1px 0 #f99a8f,
+        0 2px 0 #e46b60,
+        0 3px 0 #c94b42,
+        0 5px 0 #9e332d,
+        0 8px 14px rgba(0, 0, 0, .45);
+    }
+
+    h1::before {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      left: 0;
+      width: 72%;
+      height: 115%;
+      background:
+        radial-gradient(ellipse at 70% 50%, rgba(198, 208, 211, .48), transparent 60%),
+        radial-gradient(ellipse at 45% 45%, rgba(153, 166, 171, .38), transparent 62%),
+        radial-gradient(ellipse at 20% 58%, rgba(107, 120, 125, .32), transparent 64%);
+      content: "";
+      filter: blur(11px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(20%, -50%) scale(.45);
+      animation: smoke-trail 10s ease-out infinite;
+    }
+
+    @keyframes title-drive-in {
+      0% { opacity: 0; transform: translateX(-42px) skewX(-8deg) scale(.96); }
+      6% { opacity: 1; transform: translateX(5px) skewX(-2deg) scale(1.01); }
+      9%, 100% { opacity: 1; transform: translateX(0) skewX(0) scale(1); }
+    }
+
+    @keyframes smoke-trail {
+      0% { opacity: 0; transform: translate(20%, -50%) scale(.45); }
+      2% { opacity: .7; }
+      18%, 100% { opacity: 0; transform: translate(-45%, -50%) scale(1.3); }
     }
 
     .lede {
@@ -266,6 +317,21 @@
     .submit:hover { background: linear-gradient(180deg, #e2e6e8, #aab3b7); }
     .submit:active { transform: translateY(3px); box-shadow: 0 1px 0 #626c71; }
     .submit:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+    .submit:disabled { cursor: wait; opacity: .7; }
+
+    .form-status {
+      margin: 16px 0 0;
+      padding: 13px 15px;
+      border: 1px solid #657b6c;
+      border-radius: 3px;
+      background: #202924;
+      color: #d7e9dd;
+      font-size: .9rem;
+      text-align: center;
+    }
+
+    .form-status[hidden] { display: none; }
+    .form-status.error { border-color: var(--red); background: #302321; color: #ffd5cf; }
 
     .footer-note {
       margin: 25px 0 0;
@@ -283,7 +349,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after {
+        animation: none !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
@@ -293,8 +363,8 @@
 
     <article class="card">
       <header class="intro">
-        <h1>Vroom Vroom</h1>
-        <p class="lede">Une journée TrackDay t'attend... Merci de remplire ce formulaire parce que je suis une nouille qui sait pas ton planning de volley. </p>
+        <h1><span>Vroom Vroom</span></h1>
+        <p class="lede">Une journée TrackDay t'attend... Remplis ce formulaire parce que je suis une nouille qui sait pas ton planning de volley (entre autres). </p>
         <div class="rule" aria-hidden="true"><span></span></div>
       </header>
 
@@ -346,10 +416,70 @@
         </label>
 
         <button class="submit" type="submit">A moi le trackday !</button>
+        <p class="form-status" id="form-status" role="status" hidden></p>
       </form>
 
       <p class="footer-note">Joyeux Noël mon bébé ❤️</p>
     </article>
   </main>
+  <script>
+    const customNote = document.querySelector('input[name="customNote"]');
+    const customNoteMessage = "Hmmm t'as oublié quelque chose...";
+
+    const updateCustomNoteValidity = () => {
+      customNote.setCustomValidity(customNote.checked ? "" : customNoteMessage);
+    };
+
+    customNote.addEventListener("change", updateCustomNoteValidity);
+    updateCustomNoteValidity();
+
+    const trackDayForm = document.querySelector("#track-day-form");
+    const formStatus = document.querySelector("#form-status");
+    const submitButton = trackDayForm.querySelector('button[type="submit"]');
+
+    const showFormError = (message) => {
+      formStatus.textContent = message;
+      formStatus.classList.add("error");
+      submitButton.disabled = false;
+    };
+
+    trackDayForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      formStatus.hidden = false;
+      formStatus.classList.remove("error");
+      formStatus.textContent = "Envoi en cours...";
+      submitButton.disabled = true;
+
+      let response;
+      try {
+        response = await fetch(trackDayForm.action, {
+          method: trackDayForm.method,
+          body: new FormData(trackDayForm),
+          headers: { Accept: "application/json" }
+        });
+      } catch {
+        showFormError("Impossible d'envoyer le formulaire. T'es dans la campgna de ton boulot ?");
+        return;
+      }
+
+      if (!response.ok) {
+        let errorDetail = "";
+        try {
+          const result = await response.json();
+          if (Array.isArray(result.errors)) {
+            errorDetail = result.errors.map((error) => error.message).filter(Boolean).join(" ");
+          }
+        } catch {
+          errorDetail = "";
+        }
+
+        showFormError(errorDetail || "L'envoi n'a pas abouti. Vérifie tes réponses, t'as du en louper une.");
+        return;
+      }
+
+      formStatus.textContent = "Youpi ! Encore joyeux Noël mon bébé ❤️";
+      submitButton.textContent = "Réponses envoyées";
+    });
+  </script>
 </body>
 </html>
