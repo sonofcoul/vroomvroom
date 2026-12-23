@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111416">
+  <title>Un cadeau qui va faire du bruit</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --forest: #111416;
+      --forest-soft: #282e32;
+      --cream: #1b1f22;
+      --paper: #252a2e;
+      --ink: #edf0f1;
+      --muted: #a4acb1;
+      --line: #41484d;
+      --gold: #bbc3c7;
+      --red: #e14b3d;
+      --green: #c2c9cc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .012) 0, rgba(255, 255, 255, .012) 1px, transparent 1px, transparent 4px),
+        linear-gradient(135deg, #101315, #1a1e21 52%, #111416);
+      color: var(--ink);
+      font-family: "Roboto", "Segoe UI", "Helvetica Neue", sans-serif;
+      line-height: 1.5;
+    }
+
+    .page {
+      width: min(100% - 32px, 760px);
+      margin: 0 auto;
+      padding: 48px 0 56px;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 27px;
+      color: #b7c0c4;
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .masthead::before,
+    .masthead::after {
+      width: 28px;
+      height: 1px;
+      background: rgba(183, 192, 196, .4);
+      content: "";
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(26px, 6vw, 58px);
+      border: 1px solid #515a5f;
+      border-radius: 4px;
+      background: linear-gradient(145deg, #22272a, #191d20 58%, #1d2225);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .48), inset 0 1px rgba(255, 255, 255, .045);
+    }
+
+    .card::before {
+      position: absolute;
+      z-index: 0;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red) 22%, #d6dcde 50%, var(--red) 78%, transparent);
+      content: "";
+      pointer-events: none;
+    }
+
+    .intro,
+    form,
+    .footer-note { position: relative; z-index: 1; }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #e76a5e;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 550px;
+      margin: 0 auto 15px;
+      color: #f1f3f4;
+      font-size: clamp(2.1rem, 7vw, 3.5rem);
+      font-weight: 750;
+      letter-spacing: -.055em;
+      line-height: 1.04;
+      text-align: center;
+    }
+
+    .lede {
+      max-width: 440px;
+      margin: 0 auto 35px;
+      color: #aeb6ba;
+      font-size: .98rem;
+      text-align: center;
+    }
+
+    .rule {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 28px;
+      color: #c2c9cc;
+    }
+
+    .rule::before,
+    .rule::after {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, #515a5f, transparent);
+      content: "";
+    }
+
+    .rule span {
+      width: 18px;
+      height: 2px;
+      background: var(--red);
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0 0 26px;
+      padding: 0;
+      border: 0;
+    }
+
+    .driver-fieldset { margin-top: 26px; }
+
+    legend,
+    .field-label {
+      display: block;
+      margin: 0 0 12px;
+      color: #e5e9ea;
+      font-size: .92rem;
+      font-weight: 700;
+    }
+
+    .step {
+      display: inline-grid;
+      width: 25px;
+      height: 25px;
+      margin-right: 7px;
+      place-items: center;
+      border: 1px solid #626c72;
+      border-radius: 3px;
+      color: #c6cdd0;
+      font-size: .73rem;
+      vertical-align: middle;
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice {
+      position: relative;
+      display: flex;
+      min-height: 49px;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: linear-gradient(180deg, #292f33, #23282b);
+      color: #d7dcde;
+      cursor: pointer;
+      font-size: .9rem;
+      transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+    }
+
+    .choice:hover { border-color: #929da2; }
+
+    .choice:has(input:checked) {
+      border-color: var(--red);
+      background: linear-gradient(180deg, #342927, #292323);
+      box-shadow: inset 0 0 0 1px rgba(225, 75, 61, .22);
+      color: #fff;
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      margin: 0;
+      accent-color: var(--red);
+    }
+
+    .inline-choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .inline-choices .choice { min-width: 112px; }
+
+    .text-input {
+      width: 100%;
+      min-height: 49px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: #202528;
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .text-input::placeholder { color: #818b90; }
+
+    .text-input:focus,
+    .choice:focus-within {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(225, 75, 61, .14);
+    }
+
+    .extra-check {
+      align-items: flex-start;
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    .extra-check input { margin-top: 2px; }
+    .extra-check span { color: #a9b1b5; font-size: .88rem; }
+
+    .submit {
+      display: block;
+      width: 100%;
+      min-height: 54px;
+      margin-top: 31px;
+      border: 0;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #d4dadd, #929da2);
+      color: #141719;
+      cursor: pointer;
+      font: inherit;
+      font-size: .94rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .submit:hover { background: linear-gradient(180deg, #e2e6e8, #aab3b7); }
+    .submit:active { transform: translateY(3px); box-shadow: 0 1px 0 #626c71; }
+    .submit:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+
+    .footer-note {
+      margin: 25px 0 0;
+      color: #929ca1;
+      font-size: .76rem;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .page { width: min(100% - 20px, 760px); padding: 26px 0 34px; }
+      .masthead { margin-bottom: 20px; font-size: .65rem; }
+      .date-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .choice { padding: 10px; font-size: .84rem; }
+      fieldset { margin-bottom: 23px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="masthead">CADEAU</div>
+
+    <article class="card">
+      <header class="intro">
+        <h1>Vroom Vroom</h1>
+        <p class="lede">Une journée TrackDay t'attend... Merci de remplire ce formulaire parce que je suis une nouille qui sait pas ton planning de volley. </p>
+        <div class="rule" aria-hidden="true"><span></span></div>
+      </header>
+
+      <form id="track-day-form" action="https://formspree.io/f/mbgypzqn" method="POST">
+        <input type="hidden" name="_subject" value="Réponses pour la journée sur circuit">
+        <fieldset>
+          <legend><span class="step">1</span>Rentre ta date</legend>
+          <div class="date-grid">
+            <label class="choice"><input type="radio" name="date" value="10 avril" required><span>10 avril</span></label>
+            <label class="choice"><input type="radio" name="date" value="15 mai"><span>15 mai</span></label>
+            <label class="choice"><input type="radio" name="date" value="11 juin"><span>11 juin</span></label>
+            <label class="choice"><input type="radio" name="date" value="17 juillet"><span>17 juillet</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="step">2</span>Coaching ?</legend>
+          <div class="inline-choices">
+            <label class="choice"><input type="radio" name="coaching" value="Oui" required><span>Oui</span></label>
+            <label class="choice"><input type="radio" name="coaching" value="Non"><span>Non</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field-group">
+          <label class="field-label" for="vehicle"><span class="step">3</span>Marque et modèle exacts</label>
+          <input class="text-input" id="vehicle" name="vehicle" type="text" placeholder="J'ai failli mettre celle de Sebastien Loab" autocomplete="off" required>
+        </div>
+
+        <fieldset class="driver-fieldset">
+          <legend><span class="step">4</span>Un pilote supplémentaire ?</legend>
+          <div class="inline-choices">
+            <label class="choice"><input type="radio" name="extraDriver" value="Oui" required><span>Oui</span></label>
+            <label class="choice"><input type="radio" name="extraDriver" value="Non"><span>Non</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="step">5</span>T'en as fait 3 ou plus ?</legend>
+          <div class="inline-choices">
+            <label class="choice"><input type="radio" name="experience" value="Oui" required><span>Oui</span></label>
+            <label class="choice"><input type="radio" name="experience" value="Non"><span>Non</span></label>
+            <label class="choice"><input type="radio" name="experience" value="3 pile poile"><span>Il me semble que t'en as fait trois</span></label>
+          </div>
+        </fieldset>
+
+        <label class="extra-check">
+          <input type="checkbox" name="customNote" required>
+          <span>Je certifie qu'Alexandra Freitas est la meilleure maman chat du monde.</span>
+        </label>
+
+        <button class="submit" type="submit">A moi le trackday !</button>
+      </form>
+
+      <p class="footer-note">Joyeux Noël mon bébé ❤️</p>
+    </article>
+  </main>
+</body>
+</html>
